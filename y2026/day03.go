@@ -19,7 +19,47 @@ func day03(input string) (string, string) {
 		matrix[i] = []rune(line)
 	}
 	squares := countSquares(matrix)
-	return strconv.Itoa(squares), ""
+	rotated := countRotatedSquares(matrix)
+	return strconv.Itoa(squares), strconv.Itoa(rotated)
+}
+
+// znjadz punkt
+// dla kazdej pary
+// spr czy jest druga para
+
+func countRotatedSquares(m Matrix) int {
+	totalCount := 0
+	for y, row := range m {
+		for x, thing := range row {
+			if thing =='#' {
+				totalCount += browsePairs(m, Position {X: x, Y: y})
+			}
+		}
+	}
+	return totalCount
+}
+
+func browsePairs(m Matrix, p Position) int {
+	squareCount := 0
+	for y := p.Y; y < len(m); y ++ {
+		for x := p.X + 1; x < len(m); x++ {
+			if m[y][x] == '#' {
+				if isSquare(m, p, Position{X: x, Y: y}) {
+					squareCount++
+				}
+			}
+		}
+	}
+	return squareCount
+}
+
+func isSquare(m Matrix, topLeft Position, topRight Position) bool {
+	xDiff := topRight.X - topLeft.X
+	yDiff := topRight.Y - topLeft.Y
+
+	bottomLeft := Position{X: topLeft.X - yDiff, Y: topLeft.Y + xDiff}
+	bottomRight := Position{X: topRight.X - yDiff, Y: topRight.Y + xDiff}
+	return m.hasTree(bottomLeft) && m.hasTree(bottomRight)
 }
 
 func countSquares(matrix Matrix) int {
@@ -49,6 +89,9 @@ func countSquaresAtPos(matrix Matrix, position Position) int {
 	return squareCount
 }
 
-func (m Matrix) hasTree(position Position) bool {
-	return m[position.Y][position.X] == '#'
+func (m Matrix) hasTree(p Position) bool {
+	if p.X > len(m) -1 || p.Y > len(m) -1 || p.X < 0 || p.Y < 0 {
+		return false
+	}
+	return m[p.Y][p.X] == '#'
 }
